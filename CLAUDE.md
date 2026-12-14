@@ -78,6 +78,7 @@ CLAUDE.md                      # このファイル
 - `series_id`, `volume_number`, `volume_number_sub` (上中下用)
 - `is_special_edition`, `attached_to_isbn` (特装版を本編に紐付け)
 - `description`, `published_date`, `imprint`
+- `bookmeter_id`, `bookmeter_registrations`, `bookmeter_checked_at` (読書メーターの番号・登録数・調べた日時。migration 043)
 
 ---
 
@@ -93,6 +94,7 @@ CLAUDE.md                      # このファイル
 - `enrich_creator_hanmoto.py` — A01/A12 (著/絵) を再取得
 - `enrich_descriptions_hanmoto.py` — あらすじを完全版に置換
 - `enrich_pubdate_hanmoto.py` — published_date を補完
+- `bookmeter_counts.py` ★ — 読書メーターの登録数を本ごとに取る (2日ごとのタスクで、取り直し 50冊 + 未取得 150冊ずつ。3秒間隔、429/503 で停止)
 
 ### シリーズ判定
 - `gemini_detect_series.py` ★ — 同一 contributor で Union-Find → Gemini でシリーズ分類 (main/sub_series/special_edition)
