@@ -94,6 +94,7 @@ CLAUDE.md                      # このファイル
 - `enrich_creator_hanmoto.py` — A01/A12 (著/絵) を再取得
 - `enrich_descriptions_hanmoto.py` — あらすじを完全版に置換
 - `enrich_pubdate_hanmoto.py` — published_date を補完
+- `fetch_publisher_covers.py` ★ — 版元ドットコムに書影が無い GCノベルズ・GCN文庫の書影を公式サイト (gcnovels.jp) から取り、幅 600px に縮めて Storage の covers に置く (毎週金曜のタスク。バケットは migration 044)
 - `bookmeter_counts.py` ★ — 読書メーターの登録数を本ごとに取る (2日ごとのタスクで、取り直し 50冊 + 未取得 150冊ずつ。3秒間隔、429/503 で停止)
 
 ### シリーズ判定

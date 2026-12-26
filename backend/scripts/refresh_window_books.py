@@ -27,6 +27,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from app.config import settings
 from app.services.supabase_client import get_supabase
 from app.services.pipeline_common import paginate, window
 from scripts.collect_all_labels import LIGHT_NOVEL_LABELS
@@ -49,6 +50,9 @@ REJECTED_FILE = os.path.join(STATE_DIR, "rejected_isbns.txt")
 HANMOTO_WORKERS = 4  # 版元ドットコムへの同時接続。既存の収集 (5) より控えめにする
 NEIGHBOR_BACK = 5      # 近くの番号を探す幅。新刊はあとの番号に付くことが多いので、後ろを広めにとる
 NEIGHBOR_FORWARD = 10
+
+# fetch_publisher_covers が書影を置く Storage の URL
+COVERS_PREFIX = f"{settings.supabase_url.rstrip('/')}/storage/v1/object/public/covers/"
 
 # 既存の本で取り直す列。title / imprint は整形済みの値を守るため対象外
 UPDATABLE = ["author", "illustrator", "contributors", "publisher", "published_date", "cover_image_url", "description"]
@@ -240,6 +244,9 @@ def main(args) -> None:
         fresh = merge_hanmoto(openbd_now.get(isbn, {}), hanmoto.get(isbn))
         # 取れなかった値で既存の値を消さない
         change = {k: fresh[k] for k in UPDATABLE if fresh.get(k) not in (None, "", []) and fresh.get(k) != old.get(k)}
+        # 自前で置いた書影 (fetch_publisher_covers) は、版元ドットコムの書影の URL (404) で上書きしない
+        if (old.get("cover_image_url") or "").startswith(COVERS_PREFIX):
+            change.pop("cover_image_url", None)
         if not change:
             unchanged += 1
             continue
