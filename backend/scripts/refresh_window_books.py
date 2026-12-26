@@ -54,9 +54,13 @@ NEIGHBOR_FORWARD = 10
 UPDATABLE = ["author", "illustrator", "contributors", "publisher", "published_date", "cover_image_url", "description"]
 
 
+def _names(lb: dict) -> list[str]:
+    return [lb["name"], *lb.get("aliases", [])]
+
+
 def _label_of(item: dict) -> str | None:
     for label in LIGHT_NOVEL_LABELS:
-        if matches_imprint(item, label["name"]):
+        if any(matches_imprint(item, n) for n in _names(label)):
             return label["name"]
     return None
 
@@ -65,7 +69,7 @@ def _hanmoto_label_match(label: str | None) -> str | None:
     if not label:
         return None
     for lb in LIGHT_NOVEL_LABELS:
-        if _imprint_norm(lb["name"]) in _imprint_norm(label):
+        if any(_imprint_norm(n) in _imprint_norm(label) for n in _names(lb)):
             return lb["name"]
     return None
 
